@@ -25,6 +25,8 @@ Installation
 
 All dependencies are managed with ``buildout``. There are two profiles for **development** and **production** environments.
 
+It requires **Python 3.12** (Python >= 3.11 is the minimum, because of the buildout recipe that compiles Redis).
+
 The best way to install this application is with ``virtualenv`` or ``pyenv``.
 
 Once we activated the virtualenv, we need to install basic requirements::
