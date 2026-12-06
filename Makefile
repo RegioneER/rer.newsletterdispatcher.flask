@@ -1,6 +1,6 @@
 .PHONY: dev
 dev:
-	FLASK_ENV=development FLASK_APP=app.py  bin/flask run
+	bin/flask --app app run --debug
 
 prod:
 	bin/gunicorn -c gunicorn_config.py production:app

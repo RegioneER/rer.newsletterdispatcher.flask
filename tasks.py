@@ -7,6 +7,7 @@ from smtplib import SMTPDataError, SMTPRecipientsRefused, SMTPServerDisconnected
 import requests
 from flask_mailman import EmailMessage
 from requests.exceptions import ConnectionError, HTTPError, RequestException, Timeout
+from rq.timeouts import JobTimeoutException
 
 from app import create_app
 
@@ -54,6 +55,9 @@ def background_task(
                             "- Sending status: {}/{}".format(i + 1, len(subscribers))
                         )
                 break
+            except JobTimeoutException:
+                # let RQ handle it: custom_failure_handler will notify Plone
+                raise
             except (SMTPServerDisconnected, SMTPDataError) as e:
                 logger.error(f"Message not sent to {mto} for problems with smtp:")
                 logger.exception(e)

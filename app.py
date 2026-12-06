@@ -8,7 +8,6 @@ from flask import Flask
 
 # from flask_mail import Mail
 from flask_mailman import Mail
-from flask_restful import Api
 from rq import Queue
 from sentry_sdk.integrations.flask import FlaskIntegration
 from werkzeug.utils import ImportStringError
@@ -52,7 +51,6 @@ def create_app(debug=True):
         app.redis = redis.Redis()
     app.task_queue = Queue(connection=app.redis, default_timeout=10000)
     app.mail = Mail(app)
-    Api(routes_bp)
     app.register_blueprint(routes_bp)
 
     return app

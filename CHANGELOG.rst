@@ -1,6 +1,37 @@
 Changelog
 =========
 
+3.0.0 (unreleased)
+------------------
+
+- Python 3.12 compatibility (Python 3.8 is no longer supported): upgrade all dependencies
+  (Flask 3, Werkzeug 3, rq 3, redis 8, sentry-sdk 3, flask-mailman 1.1, gunicorn, pytest, flake8).
+  [cekk]
+- Replace hexagonit.recipe.cmmi (uses the ``imp`` module, removed in Python 3.12) with
+  zc.recipe.cmmi to build Redis.
+  [cekk]
+- Remove unused raven dependency.
+  [cekk]
+- Remove the duplicated ``Api(routes_bp)`` call in ``create_app``: with Flask >= 2.3 it breaks
+  every app creation after the first one (e.g. in the rq worker).
+  [cekk]
+- Remove flask-restful (unmaintained, last release in 2023): ``/add-to-queue`` is now a plain Flask
+  view with the same parameters, error messages and JSON error responses. This also fixes
+  form/multipart requests (rejected with "415 Unsupported Media Type" by flask-restful with
+  Werkzeug >= 2.3) and returns 400 instead of 500 when the JSON body is not an object.
+  [cekk]
+- Fix: JobTimeoutException was caught by the retry loop of ``background_task``, so the job was never
+  stopped on timeout and ``custom_failure_handler`` never called. Now it is re-raised to RQ.
+  [cekk]
+- ``make dev``: use ``flask --app app run --debug`` (``FLASK_ENV`` was removed in Flask 2.3).
+  [cekk]
+- Supervisor: retry starting the rq worker up to 20 times (about 3.5 minutes) instead of 3
+  (6 seconds), so it doesn't end up in FATAL state when redis takes longer to start.
+  [cekk]
+- docker.cfg: start the rq worker with ``--exception-handler tasks.custom_failure_handler``
+  as in production.cfg, so job timeouts are reported to Plone also in the Docker image.
+  [cekk]
+
 2.3.1 (2025-08-08)
 ------------------
 
